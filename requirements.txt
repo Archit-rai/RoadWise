@@ -1,0 +1,8 @@
+# Core development and data-inspection dependencies.
+# Versions will be pinned after the working environment is validated.
+numpy
+pandas
+opencv-python
+Pillow
+PyYAML
+tqdm
