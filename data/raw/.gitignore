@@ -1,0 +1,3 @@
+# Keep this directory tracked without committing dataset files.
+*
+!.gitignore
