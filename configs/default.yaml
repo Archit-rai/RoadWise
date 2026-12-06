@@ -1,0 +1,16 @@
+# Starter settings only. Tune these using validation data.
+# Do not treat these values as measured or optimal.
+inference:
+  image_size: 640
+  confidence_threshold: 0.25
+  iou_threshold: 0.70
+
+# Dataset-specific class names and mappings must be added only after
+# inspecting the exact dataset release and annotation files.
+road_damage:
+  dataset_name: "UNSET"
+  class_names: []
+
+traffic_signs:
+  dataset_name: "UNSET"
+  class_names: []
