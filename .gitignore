@@ -221,3 +221,38 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# RoadWise datasets, media, generated outputs, and model artifacts
+data/raw/**
+data/processed/**
+models/**
+outputs/**
+videos/**
+!data/raw/.gitignore
+!data/processed/.gitignore
+!models/.gitignore
+!outputs/.gitignore
+!videos/.gitignore
+!models/README.md
+!outputs/README.md
+!videos/README.md
+
+# Model weights / exported inference engines
+*.pt
+*.pth
+*.onnx
+*.engine
+*.weights
+*.tflite
+*.h5
+*.keras
+
+# Local experiment / runtime artifacts
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.csv.tmp
+.DS_Store
+Thumbs.db
