@@ -1,0 +1,5 @@
+-r requirements.txt
+
+# Install this file only in the hosted training environment after checking
+# its Python, PyTorch, CUDA, and GPU compatibility.
+ultralytics
