@@ -1,0 +1,1 @@
+run_id,date,task,dataset,subset,split,model,pretrained_weights,image_size,batch_size,epochs,precision,recall,map50,map50_95,inference_ms,hardware,notes
