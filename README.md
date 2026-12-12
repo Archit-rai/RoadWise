@@ -1,119 +1,88 @@
 # ROADWISE
 ## AI-Powered Indian Road Perception and Driver Awareness System
 
-RoadWise is a learning-oriented computer-vision project focused on understanding Indian road scenes. The planned prototype combines **road-damage detection** with **traffic-sign recognition**, then presents clear, confidence-aware driver-awareness messages.
+RoadWise is an experimental computer-vision prototype that runs two specialised object detectors on road images and video:
 
-> **Project status:** Initial scaffold. No model has been trained or evaluated in this repository yet. Accuracy, speed, and safety-performance claims will be added only after reproducible experiments.
+1. **Road-damage detection** — five categories: longitudinal crack, transverse crack, alligator crack, other road damage and pothole.
+2. **Indian traffic-sign detection** — 56 active traffic-sign categories.
 
-## Project idea
+The detectors are trained and evaluated independently because they use different datasets and label spaces. A Gradio interface has been implemented to run either or both models on the same image/video and render colour-coded detections.
 
-A road image or video is processed by two perception modules:
+> **Status (12 December 2026):** both YOLO11n models trained and evaluated; dataset audits and evidence exports completed; dual-model Gradio interface code implemented. Kaggle located both checkpoints and launched the local Gradio server, but the public share URL still needs FRPC tunnel setup and end-to-end browser verification.
 
-1. **Road-damage perception:** identify potholes and selected road-crack categories.
-2. **Traffic-sign perception:** identify a limited, verified set of Indian traffic signs.
-3. **Context and awareness layer:** combine detections, apply simple confidence and repeated-frame rules, log events, and produce an annotated video and summary.
+## Current test results
 
-The first implementation will likely use two lightweight detectors because the modules may use different datasets and annotation formats. A single unified model is not assumed.
+| Detector | Test images / instances | Precision | Recall | mAP@0.50 | mAP@0.50:0.95 |
+|---|---:|---:|---:|---:|---:|
+| Road damage — Stage 4 | 5,758 / 9,675 | 62.16% | 53.15% | 56.28% | 30.01% |
+| Indian traffic signs — 56 classes | 666 / 750 | 94.26% | 80.36% | 86.31% | 76.67% |
 
-## Target MVP
+**Important:** these are separate evaluations on different datasets and class spaces. Do not average them or call either mAP value "accuracy". The damage test split had already been consulted during an earlier Stage 2 comparison, so it is not a pristine first-time blind test.
 
-- Audit dataset source, licence, annotation format, class distribution, and split quality.
-- Inspect images and labels before training.
-- Establish a pretrained baseline.
-- Fine-tune a lightweight detector where dataset access and compute permit.
-- Evaluate on held-out data using precision, recall, mAP (with thresholds stated), per-class metrics, and qualitative error analysis.
-- Run inference on images and recorded road videos.
-- Save annotated video, detection events, and a basic summary.
-- Test on road footage not used for training and document limitations.
+## Datasets
 
-## What makes the prototype useful?
+### Road damage
+- Dataset: [RDD2022 Kaggle mirror](https://www.kaggle.com/datasets/aliabdelmenam/rdd-2022).
+- Prepared split: 26,869 train, 5,758 validation, 5,758 test images.
+- The current prepared RDD copy is multi-country, not India-only.
+- Final exported audit: 65,708 labelled boxes and 11,724 empty-label images.
 
-The intended contribution is the **end-to-end engineering**: verified data preparation, two perception modules, temporal confirmation of detections, explainable awareness messages, reproducible evaluation, and documented failure cases. The project does not claim a novel detection architecture.
+### Indian traffic signs
+- Dataset: [Custom Indian Traffic Sign Dataset (COCO)](https://www.kaggle.com/datasets/hemanthande24/custom-indian-traffic-sign-dataset-coco).
+- Prepared split: 6,834 train, 333 validation and 666 test images.
+- 56 active COCO categories remapped to YOLO IDs 0–55; one unused dummy category excluded.
+- No background-only/no-sign images are present in the provided splits.
 
-## Explicit safety boundaries
+See [the technical report](reports/TECHNICAL_REPORT.md) for audit details, training configurations, per-class results, confusion matrices, smoke tests and limitations.
 
-RoadWise is an experimental driver-awareness prototype. It is **not** a certified ADAS, autonomous-driving, collision-prevention, or road-safety system. Unless separately implemented and validated, it does not estimate physical distance, predict collisions, assess actual danger, or recommend safe vehicle speeds. A model confidence score is not a probability that a road event is safe or dangerous.
+## Demo
+
+The Gradio inference interface provides:
+- image upload and webcam snapshots;
+- video upload and webcam recording;
+- separate enable switches and confidence thresholds for both detectors;
+- blue road-damage boxes and green traffic-sign boxes;
+- annotated output, class names, confidence values and class counts.
+
+See [demo setup notes](demo/README.md). Model weights are not stored in this public repository. The Kaggle notebook uses the private model-backup dataset to restore the best checkpoints. The FRPC executable is required by Gradio to create its temporary public share link; `http://0.0.0.0:7860` is an internal server address and is not the browser share URL.
+
+## Key findings and limitations
+
+- Pothole recall is **38.17%** on the road-damage test split; pothole detection is the clearest model weakness.
+- One external pothole still-image smoke test produced no detections. A school-ahead sign still produced one sign detection at confidence 0.912.
+- The external rural-road video produced 392 damage detections across 167 inferred frames. The video has no ground-truth annotations, so these counts are qualitative only.
+- Traffic-sign test support is only 3–24 objects per class; high per-class AP on small support must be interpreted cautiously.
+- No negative/no-sign images in the sign dataset means false-positive behaviour on ordinary roads is not yet adequately measured.
+- Exact-hash split checks found no cross-split duplicates, but near-duplicate or same-sequence leakage is not ruled out.
+- RoadWise does not estimate physical distance, collision probability or safe speed, and does not provide a safety-certified driving recommendation.
+
+## Reproducibility and assets
+
+The project evidence export contains model checkpoints, training arguments and histories, evaluation JSON/CSVs, confusion matrices, dataset-audit summaries and qualitative media outputs. Checkpoints and source datasets are kept outside this public repository to avoid large-file and licensing issues. Verify dataset/model redistribution permissions before publishing weights or derived imagery.
 
 ## Repository layout
 
 ```text
 RoadWise/
-├── configs/                 # Versioned, non-secret experiment settings
-├── data/
-│   ├── raw/                 # Local only; original datasets are not committed
-│   ├── processed/           # Local only; generated datasets are not committed
-│   └── README.md            # Dataset provenance and audit notes
-├── notebooks/               # Exploration, training, and evaluation notebooks
-├── reports/                 # Experiment log and project documentation
-├── src/
-│   ├── roadwise/             # Reusable project code
-│   ├── data/                 # Dataset inspection and conversion
-│   └── inference/             # Image and video inference
-├── tests/                    # Lightweight checks
-├── models/                   # Local model weights; not committed
-├── outputs/                  # Local predictions and generated files
-├── videos/                   # Local demo footage; not committed
-├── requirements.txt          # General project dependencies
-└── requirements-ml.txt       # ML framework dependencies
+├── configs/          # Versioned configs
+├── data/             # Dataset provenance notes; datasets stay local/private
+├── demo/             # Inference application setup notes
+├── models/           # Checkpoint policy; model weights stay local/private
+├── notebooks/        # Training and evaluation notebooks
+├── reports/          # Technical report and experiment records
+├── src/roadwise/     # Reusable project modules
+├── tests/            # Lightweight checks
+└── outputs/          # Predictions and generated assets (not raw datasets)
 ```
 
-Some folders are intentionally represented by small README or placeholder files. Large local assets should not be added to Git.
-
 ## Development environment
+- Python 3.13.16 in the captured Kaggle runtime.
+- Ultralytics 8.4.233; PyTorch 2.11.0+cu130; CUDA 13.0.
+- Two NVIDIA Tesla T4 GPUs were visible; the saved training arguments selected device 0.
+- Local Windows PyTorch has previously encountered a Code Integrity/DLL issue. Do not disable Windows security controls; use the hosted Kaggle environment for the interview demo.
 
-- Python target: **3.11.9**.
-- Local development: Windows, for code, data inspection, preprocessing, and lightweight testing.
-- Training: hosted NVIDIA GPU runtime such as Google Colab or Kaggle, subject to availability.
-- The local PyTorch/Ultralytics installation has encountered a Windows Security Code Integrity/DLL loading issue. Do not disable or bypass Windows security controls for this project. Verify framework and CUDA availability inside the chosen hosted runtime before training.
-
-Use the dedicated local virtual environment and Jupyter kernel already created for RoadWise. Keep environment-specific setup notes out of committed secrets or machine-specific paths.
-
-## Dataset and model governance
-
-Before using any dataset or pretrained model, record:
-- Original source URL and access date.
-- Dataset/model version and applicable licence.
-- Permission for training, modification, attribution, and redistribution.
-- Actual downloaded file counts, annotation format, classes, and splits.
-- Any filtering, conversion, deduplication, or split-generation procedure.
-
-Do not upload restricted dataset imagery, private road footage, model weights, credentials, API keys, tokens, cookies, or personal data. Keep large assets in local storage or an approved cloud drive and document how to obtain them.
-
-## Evaluation rules
-
-- Keep training, validation, and final test data separate.
-- Avoid leakage between adjacent frames or related road sequences.
-- Report per-class performance, not only one aggregate score.
-- Preserve baseline results and record every experiment.
-- Inspect false positives, false negatives, and difficult cases such as shadows, low light, blur, and occlusion.
-- State the exact dataset split, metric definition, confidence/IoU settings, and model version beside every reported result.
-- Never present a target accuracy as an achieved result without measurement.
-
-## Current project checklist
-
-- [x] GitHub repository created.
-- [x] Initial project scope and safety boundaries documented.
-- [x] Python development environment created locally.
-- [ ] Dataset access, licence, annotation, and class audit.
-- [ ] Reproducible data preparation and split.
-- [ ] Pretrained road-damage baseline.
-- [ ] Fine-tuned road-damage detector and held-out evaluation.
-- [ ] Traffic-sign dataset feasibility and licence audit.
-- [ ] Traffic-sign baseline/fine-tuning, if the data is suitable.
-- [ ] Image and video inference.
-- [ ] Context-aware event and alert logic.
-- [ ] End-to-end tests, report, demo, and interview preparation.
-
-## Working principles
-
-1. Build a small working baseline before adding features.
-2. Understand the code; do not treat copied code or a successful run as proof of understanding.
-3. Make small, reviewable commits.
-4. Record experiments and preserve reproducibility.
-5. Prefer measured results and honest limitations over inflated claims.
+## Safety boundary
+RoadWise is a prototype for learning and demonstration only. It is not a certified ADAS or autonomous-driving system. Do not rely on it for real driving decisions. A detector confidence score is not a calibrated probability of danger.
 
 ## Author
-
 **Archit Rai** · [GitHub](https://github.com/Archit-rai)
-
-This repository is a work in progress. Implementation status and measured results will be updated as experiments are completed.
