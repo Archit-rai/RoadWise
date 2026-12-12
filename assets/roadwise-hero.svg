@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="380" viewBox="0 0 1440 380" role="img" aria-labelledby="title desc">
+<title id="title">RoadWise — AI Road Perception</title>
+<desc id="desc">A futuristic road scene represented with neon blue and red perception overlays, lane lines, object detection boxes and a digital road grid.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07111f"/><stop offset=".55" stop-color="#0b1830"/><stop offset="1" stop-color="#160e25"/></linearGradient>
+  <radialGradient id="blueGlow"><stop stop-color="#00c8ff" stop-opacity=".36"/><stop offset="1" stop-color="#00c8ff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="redGlow"><stop stop-color="#ff315c" stop-opacity=".26"/><stop offset="1" stop-color="#ff315c" stop-opacity="0"/></radialGradient>
+  <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1a3150"/><stop offset="1" stop-color="#07101b"/></linearGradient>
+  <linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#11d8ff"/><stop offset="1" stop-color="#ff365d"/></linearGradient>
+  <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M44 0H0V44" fill="none" stroke="#5d83ad" stroke-opacity=".12" stroke-width="1"/></pattern>
+  <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1440" height="380" rx="24" fill="url(#bg)"/>
+<rect width="1440" height="380" rx="24" fill="url(#grid)"/>
+<ellipse cx="1120" cy="70" rx="420" ry="230" fill="url(#blueGlow)"/>
+<ellipse cx="1340" cy="320" rx="380" ry="220" fill="url(#redGlow)"/>
+<g opacity=".5" stroke="#2e5c85" fill="none"><path d="M860 0L1060 380M960 0L1160 380M1060 0L1260 380M1160 0L1360 380"/><path d="M820 80H1440M800 150H1440M790 225H1440M780 300H1440"/></g>
+<path d="M740 380L1010 150H1210L1440 380Z" fill="url(#road)" stroke="#284765" stroke-width="2"/>
+<path d="M1095 380L1110 150M1305 380L1210 150" stroke="#9bb8d7" stroke-opacity=".45" stroke-width="3" stroke-dasharray="18 17"/>
+<path d="M1195 380L1160 150" stroke="#12d8ff" stroke-width="3" stroke-dasharray="12 18" opacity=".9" filter="url(#glow)"/>
+<path d="M875 380L1060 190M1390 380L1240 190" stroke="#ff3b62" stroke-width="2" opacity=".75"/>
+<g fill="#b7d8f1" opacity=".8"><path d="M1008 155h16v42h-16zM1040 140h11v52h-11zM1272 160h12v42h-12zM1300 130h18v70h-18z"/><path d="M940 190h65v8h-65zM1317 185h75v8h-75z" opacity=".45"/></g>
+<g stroke="#15d7ff" fill="none" filter="url(#glow)"><rect x="1070" y="205" width="92" height="70" rx="6" stroke-width="2"/><path d="M1070 220v-15h15M1162 220v-15h-15" stroke-width="3"/></g>
+<g stroke="#ff4266" fill="none" filter="url(#glow)"><rect x="1178" y="292" width="150" height="58" rx="5" stroke-width="2"/><path d="M1178 309v-17h17M1328 309v-17h-17" stroke-width="3"/></g>
+<g fill="#d9efff" font-family="Arial,sans-serif"><text x="1090" y="198" font-size="12" fill="#23dcff" letter-spacing="2">SIGN / ROI</text><text x="1192" y="284" font-size="12" fill="#ff5b7a" letter-spacing="2">ROAD HAZARD</text></g>
+<g stroke="url(#line)" fill="none" stroke-width="2" opacity=".8"><path d="M780 38C900 10 930 120 1020 90S1170 5 1280 60 1370 135 1440 100"/><path d="M850 0C940 80 880 180 1020 190S1230 160 1360 250 1390 320 1440 340"/></g>
+<g fill="#13d8ff"><circle cx="1020" cy="90" r="4"/><circle cx="1280" cy="60" r="4"/><circle cx="1160" cy="150" r="4"/></g>
+<g fill="#ff4367"><circle cx="850" cy="38" r="4"/><circle cx="1360" cy="250" r="4"/><circle cx="1328" cy="350" r="4"/></g>
+<path d="M0 0H1440" stroke="url(#line)" stroke-width="4"/>
+<g font-family="Arial,sans-serif">
+<text x="74" y="104" font-size="18" font-weight="700" letter-spacing="6" fill="#24d7ff">COMPUTER VISION • DRIVER AWARENESS</text>
+<text x="70" y="190" font-size="76" font-weight="900" letter-spacing="2" fill="#f2f7ff">ROAD<tspan fill="#ff4265">WISE</tspan></text>
+<text x="76" y="238" font-size="25" fill="#b7cbe0">See the road. Read the signs.</text>
+<text x="76" y="292" font-size="16" fill="#7e9bb9" letter-spacing="2">DUAL YOLO11n PERCEPTION SYSTEM</text>
+</g>
+<path d="M0 350H640" stroke="url(#line)" stroke-width="2" opacity=".8"/>
+</svg>
