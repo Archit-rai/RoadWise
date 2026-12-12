@@ -44,8 +44,7 @@ Preparation notes:
 
 Preparation notes:
 - Two duplicate training annotation rows were removed.
-- Training boxes crossing image boundaries were clipped (22 in the final preparation run).
-- No validation or test boxes required clipping in the final conversion summary.
+- Boundary-crossing boxes were clipped during COCO-to-YOLO conversion. The exported evidence audit counted 261 train and 2 test boxes crossing image boundaries, while a later restore/rebuild log counted 22 train and 0 test; this discrepancy must be reconciled against the exact source data revision before the precise clipping count is treated as final.
 - The supplied splits contain no background-only/no-sign images; false-positive behaviour on ordinary roads therefore needs additional testing.
 
 ### 56 active sign labels (YOLO ID order)
