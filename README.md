@@ -1,88 +1,103 @@
 # ROADWISE
 ## AI-Powered Indian Road Perception and Driver Awareness System
 
-RoadWise is an experimental computer-vision prototype that runs two specialised object detectors on road images and video:
+RoadWise is an experimental computer-vision prototype that analyses road images and video using two independent object detectors:
 
-1. **Road-damage detection** — five categories: longitudinal crack, transverse crack, alligator crack, other road damage and pothole.
-2. **Indian traffic-sign detection** — 56 active traffic-sign categories.
+1. **Road-damage detection** — longitudinal cracks, transverse cracks, alligator cracks, other road damage and potholes (5 classes).
+2. **Indian traffic-sign detection** — 56 active sign categories.
 
-The detectors are trained and evaluated independently because they use different datasets and label spaces. A Gradio interface has been implemented to run either or both models on the same image/video and render colour-coded detections.
+The models use separate datasets and label spaces. A Gradio interface now loads both checkpoints and can run both detectors on the same image/video, showing colour-coded bounding boxes, labels and confidence scores.
 
-> **Status (12 December 2026):** both YOLO11n models trained and evaluated; dataset audits and evidence exports completed; dual-model Gradio interface code implemented. Kaggle located both checkpoints and launched the local Gradio server, but the public share URL still needs FRPC tunnel setup and end-to-end browser verification.
+> **Project status (12 December 2026):** both YOLO11n models trained and evaluated; prepared datasets and training artifacts audited; dual-model Gradio app launched successfully in Kaggle; both checkpoints visibly loaded in the app. The public Gradio link is temporary. Full image/video inference smoke tests are being completed separately.
 
-## Current test results
+## Demonstrated test results
 
 | Detector | Test images / instances | Precision | Recall | mAP@0.50 | mAP@0.50:0.95 |
 |---|---:|---:|---:|---:|---:|
 | Road damage — Stage 4 | 5,758 / 9,675 | 62.16% | 53.15% | 56.28% | 30.01% |
 | Indian traffic signs — 56 classes | 666 / 750 | 94.26% | 80.36% | 86.31% | 76.67% |
 
-**Important:** these are separate evaluations on different datasets and class spaces. Do not average them or call either mAP value "accuracy". The damage test split had already been consulted during an earlier Stage 2 comparison, so it is not a pristine first-time blind test.
+These are two independent object-detection evaluations on different datasets. They are **not** a combined score and must not be described as classification accuracy. The RDD test split had already been consulted during an earlier Stage 2 comparison, so the Stage 4 test result is not a pristine first-use blind estimate.
+
+## System workflow
+
+1. Input: uploaded image, uploaded video, webcam snapshot or webcam recording.
+2. Damage branch: YOLO11n predicts 5 road-damage classes.
+3. Sign branch: YOLO11n predicts 56 traffic-sign classes.
+4. Presentation layer: merges visual overlays (blue = damage, green = sign) and lists detections separately.
+5. Video mode: samples frames at a configurable stride and exports an annotated MP4.
+
+The two models remain independent. The UI combines their visual outputs; it does not merge their training metrics.
 
 ## Datasets
 
-### Road damage
-- Dataset: [RDD2022 Kaggle mirror](https://www.kaggle.com/datasets/aliabdelmenam/rdd-2022).
+### Road damage — RDD2022
+- Source: https://www.kaggle.com/datasets/aliabdelmenam/rdd-2022
 - Prepared split: 26,869 train, 5,758 validation, 5,758 test images.
-- The current prepared RDD copy is multi-country, not India-only.
-- Final exported audit: 65,708 labelled boxes and 11,724 empty-label images.
+- Scope: multi-country road imagery, **not India-only**.
+- 65,708 labelled boxes after cleaning and 11,724 empty-label images.
 
 ### Indian traffic signs
-- Dataset: [Custom Indian Traffic Sign Dataset (COCO)](https://www.kaggle.com/datasets/hemanthande24/custom-indian-traffic-sign-dataset-coco).
-- Prepared split: 6,834 train, 333 validation and 666 test images.
-- 56 active COCO categories remapped to YOLO IDs 0–55; one unused dummy category excluded.
-- No background-only/no-sign images are present in the provided splits.
+- Source: https://www.kaggle.com/datasets/hemanthande24/custom-indian-traffic-sign-dataset-coco
+- Prepared split: 6,834 train, 333 validation, 666 test images.
+- 56 active categories remapped to YOLO IDs 0–55.
+- No background-only/no-sign images were present in the provided splits.
 
-See [the technical report](reports/TECHNICAL_REPORT.md) for audit details, training configurations, per-class results, confusion matrices, smoke tests and limitations.
+See [dataset provenance and preparation](data/README.md) for counts, class mapping and caveats.
 
-## Demo
+## Technology choices
 
-The Gradio inference interface provides:
-- image upload and webcam snapshots;
-- video upload and webcam recording;
-- separate enable switches and confidence thresholds for both detectors;
-- blue road-damage boxes and green traffic-sign boxes;
-- annotated output, class names, confidence values and class counts.
+| Technology | Role |
+|---|---|
+| Python | Project implementation and experiment workflows |
+| YOLO11n / Ultralytics | Lightweight object detection for both tasks |
+| PyTorch | Model training and inference backend |
+| OpenCV | Image/video reading, frame handling and annotation overlays |
+| NumPy / Pandas | Array operations, metric and experiment analysis |
+| Gradio | Browser-based image/video/webcam demo interface |
+| Kaggle GPU runtime | Hosted training and demo inference using Tesla T4 |
 
-See [demo setup notes](demo/README.md). Model weights are not stored in this public repository. The Kaggle notebook uses the private model-backup dataset to restore the best checkpoints. The FRPC executable is required by Gradio to create its temporary public share link; `http://0.0.0.0:7860` is an internal server address and is not the browser share URL.
+## Run the demo
 
-## Key findings and limitations
+### Kaggle
+1. Attach the private model-backup dataset and restore both best.pt files to the Kaggle working directory.
+2. Attach the demo application or clone this repository.
+3. Install demo packages from demo/requirements.txt in the Kaggle runtime.
+4. Run python demo/launch_kaggle.py from the repository root, or run python launch_kaggle.py from inside demo/.
+5. Open the generated https://*.gradio.live URL. Keep the notebook cell running.
 
-- Pothole recall is **38.17%** on the road-damage test split; pothole detection is the clearest model weakness.
-- One external pothole still-image smoke test produced no detections. A school-ahead sign still produced one sign detection at confidence 0.912.
-- The external rural-road video produced 392 damage detections across 167 inferred frames. The video has no ground-truth annotations, so these counts are qualitative only.
-- Traffic-sign test support is only 3–24 objects per class; high per-class AP on small support must be interpreted cautiously.
-- No negative/no-sign images in the sign dataset means false-positive behaviour on ordinary roads is not yet adequately measured.
-- Exact-hash split checks found no cross-split duplicates, but near-duplicate or same-sequence leakage is not ruled out.
-- RoadWise does not estimate physical distance, collision probability or safe speed, and does not provide a safety-certified driving recommendation.
+A Linux x86-64 Gradio FRPC binary is required for the temporary share tunnel. The app server address http://0.0.0.0:7860 is internal to the Kaggle runtime; use the generated HTTPS share URL in a browser.
 
-## Reproducibility and assets
+### Local Windows
+Place the two checkpoints at models/damage_best.pt and models/sign_best.pt, create a Python environment, install demo/requirements.txt, then run demo/launch_local.bat. This machine has previously encountered a Windows Code Integrity / PyTorch DLL issue; do not disable Windows security controls. Use Kaggle if local PyTorch cannot load.
 
-The project evidence export contains model checkpoints, training arguments and histories, evaluation JSON/CSVs, confusion matrices, dataset-audit summaries and qualitative media outputs. Checkpoints and source datasets are kept outside this public repository to avoid large-file and licensing issues. Verify dataset/model redistribution permissions before publishing weights or derived imagery.
+## Current findings and limitations
 
-## Repository layout
+- Pothole recall is 38.17% on the road-damage test set, the main weakness to improve.
+- The traffic-sign test set has low support per class (3–24 objects in the current summary).
+- The supplied traffic-sign dataset contains no background-only/no-sign images, limiting false-positive evaluation on ordinary road scenes.
+- Exact-hash audit found no cross-split duplicates, but near-duplicate or same-sequence leakage is not ruled out.
+- External public images/video are qualitative smoke tests without ground-truth annotations; their detections are not accuracy measurements.
+- RoadWise currently does not implement vehicle detection, lane detection, traffic-light state recognition, distance estimation, collision-risk assessment, or safe-speed recommendations. These remain future-work ideas.
+- RoadWise is not a certified ADAS or autonomous-driving system and must not be relied on for real driving decisions.
 
-```text
-RoadWise/
-├── configs/          # Versioned configs
-├── data/             # Dataset provenance notes; datasets stay local/private
-├── demo/             # Inference application setup notes
-├── models/           # Checkpoint policy; model weights stay local/private
-├── notebooks/        # Training and evaluation notebooks
-├── reports/          # Technical report and experiment records
-├── src/roadwise/     # Reusable project modules
-├── tests/            # Lightweight checks
-└── outputs/          # Predictions and generated assets (not raw datasets)
-```
+## Repository structure
 
-## Development environment
-- Python 3.13.16 in the captured Kaggle runtime.
-- Ultralytics 8.4.233; PyTorch 2.11.0+cu130; CUDA 13.0.
-- Two NVIDIA Tesla T4 GPUs were visible; the saved training arguments selected device 0.
-- Local Windows PyTorch has previously encountered a Code Integrity/DLL issue. Do not disable Windows security controls; use the hosted Kaggle environment for the interview demo.
+    RoadWise/
+    ├── configs/          # Dataset and inference configuration
+    ├── data/             # Dataset provenance; actual data stays local/private
+    ├── demo/             # Dual-model Gradio app and launchers
+    ├── models/           # Checkpoint metadata; weights stay local/private
+    ├── notebooks/        # Research/training notebooks (large outputs excluded)
+    ├── reports/          # Project and technical documentation
+    ├── src/roadwise/     # Reusable project modules
+    ├── tests/            # Lightweight tests
+    └── outputs/          # Generated outputs excluded from Git
 
-## Safety boundary
-RoadWise is a prototype for learning and demonstration only. It is not a certified ADAS or autonomous-driving system. Do not rely on it for real driving decisions. A detector confidence score is not a calibrated probability of danger.
+## Security and data policy
+
+The repository intentionally excludes .env files, credentials, private keys, Kaggle tokens, datasets, model weights, private footage, and generated runtime outputs. See .gitignore and SECURITY.md. Verify dataset and pretrained-weight redistribution rights before publishing any derived artifacts.
 
 ## Author
-**Archit Rai** · [GitHub](https://github.com/Archit-rai)
+
+**Archit Rai** · https://github.com/Archit-rai
