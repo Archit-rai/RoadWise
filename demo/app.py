@@ -18,19 +18,21 @@ from typing import Any
 import cv2
 import gradio as gr
 import numpy as np
-import pandas as pd
 from PIL import Image
 from ultralytics import YOLO
 
 APP_DIR = Path(__file__).resolve().parent
+REPO_ROOT = APP_DIR.parent
 
 # Environment variables override defaults. Keep checkpoint files outside source control.
 DAMAGE_DEFAULTS = [
+    REPO_ROOT / "models" / "damage_best.pt",
     APP_DIR / "models" / "damage_best.pt",
     Path("/kaggle/working/roadwise_runs/roadwise_yolo11n_stage4_640_clean/weights/best.pt"),
     Path("/kaggle/working/ROADWISE_DAMAGE_STAGE4_BACKUP/stage4_training/weights/best.pt"),
 ]
 SIGN_DEFAULTS = [
+    REPO_ROOT / "models" / "sign_best.pt",
     APP_DIR / "models" / "sign_best.pt",
     Path("/kaggle/working/roadwise_sign_runs/roadwise_indian_sign_yolo11n_56c_v1/weights/best.pt"),
     Path("/kaggle/working/ROADWISE_SIGN_MODEL_BACKUP/sign_training/weights/best.pt"),
