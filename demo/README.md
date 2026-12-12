@@ -1,28 +1,32 @@
-# RoadWise inference demo
+# RoadWise dual-model inference demo
 
-The companion application is a Gradio inference UI that loads the two separately trained YOLO11n checkpoints. It does not train models and does not calculate a combined accuracy.
+This folder contains the Gradio application source and launch helpers. The app loads two independent Ultralytics YOLO11n checkpoints; it does not train models and does not calculate a combined accuracy.
 
-## Inputs and outputs
-- Image upload / webcam snapshot.
-- Video upload / webcam recording.
-- Independent enable switches and confidence thresholds.
-- Blue boxes for road damage; green boxes for traffic signs.
-- Annotated image/video, class labels, confidence values and per-class counts.
+## Interface capabilities
+- Image upload and webcam snapshot.
+- Video upload and webcam recording.
+- Independent model enable switches and confidence thresholds.
+- Blue bounding boxes for road damage; green boxes for traffic signs.
+- Annotated image/video, class labels, confidence scores and class counts.
+- Video frame-stride and maximum-duration controls for responsive demos.
 
-## Kaggle runtime
-1. Attach the private model-backup dataset and restore the checkpoints into the Kaggle working directory.
-2. Attach/extract the RoadWise demo application.
-3. Install dependencies in the notebook kernel: `ultralytics==8.4.233`, `gradio>=5,<6`, `opencv-python-headless`, `pandas`, `pillow`.
-4. Install the Linux x86-64 Gradio FRPC binary at `/root/.cache/huggingface/gradio/frpc/frpc_linux_amd64_v0.3` with executable permission if Gradio cannot create a share link.
-5. Run `launch_kaggle.py` and open the `https://*.gradio.live` URL. Keep the notebook cell running.
+## Kaggle setup
+1. Attach the private model-backup dataset and restore the Stage 4 damage and 56-class sign best.pt checkpoints under the locations recognised by launch_kaggle.py.
+2. Install packages: pip install -r requirements.txt (or %pip install -r /path/to/demo/requirements.txt in a Kaggle notebook).
+3. Ensure the Kaggle environment has Internet enabled.
+4. Run python launch_kaggle.py from this directory.
+5. If Gradio reports the FRPC executable is missing, download the Linux x86-64 binary from the FRPC URL shown by Gradio and place it at ~/.cache/huggingface/gradio/frpc/frpc_linux_amd64_v0.3, with executable permission. The notebook may download it automatically if network access permits.
+6. Open the generated https://*.gradio.live URL and keep the launch cell running.
 
-The URL `http://0.0.0.0:7860` is the server bind address inside the runtime; it is not the public browser URL.
+The http://0.0.0.0:7860 address is only the server bind address inside the runtime; do not open it from the laptop browser. Use the public HTTPS link.
 
-## Local Windows runtime
-Place the final checkpoints in `models/damage_best.pt` and `models/sign_best.pt`, then use `launch_local.bat`. Windows on this project previously encountered a Code Integrity / Torch DLL loading issue. Do not disable security controls; use Kaggle for the time-critical demo.
+## Checkpoint discovery
+The Kaggle launcher first checks the restored working-directory paths and then the private backup dataset paths. You can override the selected weights through ROADWISE_DAMAGE_WEIGHTS and ROADWISE_SIGN_WEIGHTS.
 
-## Checkpoints
-- Damage: Stage 4 `best.pt`, 5 classes.
-- Traffic signs: `best.pt`, 56 classes.
+Do not place these environment variables, tokens, or credentials in committed files. Set them in a private runtime environment only.
 
-Do not commit weights or datasets to this repository without checking size and redistribution rights. The demo is experimental and is not a certified driver-assistance system.
+## Local Windows
+Place checkpoints at models/damage_best.pt and models/sign_best.pt in the repository's models/ folder, or set the two environment variables above. Install requirements.txt from this folder and run launch_local.bat. If PyTorch cannot load due to Windows Code Integrity/DLL restrictions, do not disable system security; use the hosted Kaggle runtime.
+
+## Safety
+This is an experimental educational prototype, not a certified ADAS. Confidence is not a calibrated measure of hazard severity. Never rely on predictions for real driving decisions.
