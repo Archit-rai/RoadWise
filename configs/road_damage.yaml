@@ -1,0 +1,14 @@
+# Ultralytics dataset YAML.
+# Put the cleaned dataset at data/processed/rdd2022_yolo before training.
+# Run training commands from the repository root.
+path: data/processed/rdd2022_yolo
+train: images/train
+val: images/val
+test: images/test
+nc: 5
+names:
+  - longitudinal_crack
+  - transverse_crack
+  - alligator_crack
+  - other_road_damage
+  - pothole
