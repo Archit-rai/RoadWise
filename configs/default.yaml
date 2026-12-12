@@ -1,16 +1,21 @@
-# Starter settings only. Tune these using validation data.
-# Do not treat these values as measured or optimal.
+# RoadWise demo defaults.
+# These are inference UI defaults, not tuned or certified safety thresholds.
 inference:
   image_size: 640
-  confidence_threshold: 0.25
-  iou_threshold: 0.70
+  damage_confidence_threshold: 0.25
+  traffic_sign_confidence_threshold: 0.25
+  video_frame_stride: 1
+  max_video_seconds: 60
 
-# Dataset-specific class names and mappings must be added only after
-# inspecting the exact dataset release and annotation files.
-road_damage:
-  dataset_name: "UNSET"
-  class_names: []
+models:
+  family: "YOLO11n"
+  framework: "Ultralytics"
+  ultralytics_version: "8.4.233"
+  road_damage_classes: 5
+  traffic_sign_classes: 56
 
-traffic_signs:
-  dataset_name: "UNSET"
-  class_names: []
+output:
+  damage_box_color_bgr: [235, 125, 35]
+  traffic_sign_box_color_bgr: [55, 190, 70]
+  include_confidence: true
+  save_annotated_video: true
