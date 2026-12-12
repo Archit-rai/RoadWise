@@ -86,7 +86,7 @@ The public still images and video used for these checks have no ground-truth ann
 - Add no-sign road images and evaluate false positives; expand rare sign classes.
 - Sequence-aware split audits and perceptual near-duplicate checks are still needed.
 - The RDD test split had been consulted in an earlier Stage 2 comparison; the current result is not a pristine first-time blind estimate.
-- Complete public Gradio URL verification and test image, video and webcam workflows end-to-end.
+- The public Gradio HTTPS URL was launched in Kaggle and both model checkpoints were confirmed loaded; complete image/video/webcam smoke-test outputs should be saved with the project evidence.
 - Explore temporal confirmation and event logging after perception reliability improves.
 
 ## 9. Safety boundary
