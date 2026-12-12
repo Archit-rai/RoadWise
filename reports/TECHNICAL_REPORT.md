@@ -4,7 +4,7 @@
 **Project:** AI-Powered Indian Road Perception and Driver Awareness System
 
 ## 1. Executive summary
-RoadWise currently contains two task-specific object detectors: a five-class road-damage detector and a 56-class Indian traffic-sign detector. Both are YOLO11n models trained/evaluated in a Kaggle GPU runtime. A Gradio UI has been implemented to run both detectors on the same image/video. The browser-accessible Gradio share link remains pending because the FRPC tunnel binary was missing from the runtime cache.
+RoadWise currently contains two task-specific object detectors: a five-class road-damage detector and a 56-class Indian traffic-sign detector. Both are YOLO11n models trained/evaluated in a Kaggle GPU runtime. A Gradio UI has been implemented to run both detectors on the same image/video. The app has since launched successfully in Kaggle and the browser interface visibly confirmed both checkpoints as loaded; full image/video inference checks should be recorded separately.
 
 | Detector | Test images / instances | Precision | Recall | mAP@0.50 | mAP@0.50:0.95 |
 |---|---:|---:|---:|---:|---:|
@@ -47,14 +47,14 @@ Source: [Custom Indian Traffic Sign Dataset (COCO)](https://www.kaggle.com/datas
 | Test | 666 | 750 | 0 |
 | Total | 7,833 | 8,639 | 0 |
 
-The COCO metadata contained 57 categories; category ID 0 (name `a`) had no training annotations and was excluded. The 56 active categories were remapped to contiguous YOLO IDs 0–55. Two duplicate annotation rows were removed from the training source. Bounding boxes crossing image boundaries were clipped: 261 train, 0 validation and 2 test. The supplied splits contain no background-only/no-sign images.
+The COCO metadata contained 57 categories; category ID 0 (name `a`) had no training annotations and was excluded. The 56 active categories were remapped to contiguous YOLO IDs 0–55. Two duplicate annotation rows were removed from the training source. Boundary-crossing boxes were clipped during COCO-to-YOLO conversion. The exported evidence audit recorded 261 train and 2 test boxes crossing image boundaries, while a later rebuild log reported 22 train and 0 test; the exact count needs reconciliation against the precise source revision and is therefore not asserted as a single value here. The supplied splits contain no background-only/no-sign images.
 
 ### 4.3 Audit findings
 - No exact filename overlap across train/validation/test was found for either dataset.
 - Exact file-hash audit found zero cross-split duplicate groups (38,384 road-damage hashes and 7,832 traffic-sign hashes checked).
 - No image decode errors, missing/orphan labels, malformed rows, invalid class IDs or invalid numeric rows were reported by the exported audit.
 - RDD empty-label images: 11,724 across the three splits.
-- Boundary-crossing boxes reported by the audit: RDD 2,333 train / 482 validation / 474 test; traffic signs 261 train / 0 validation / 2 test.
+- Boundary-crossing RDD boxes reported by the audit: 2,333 train / 482 validation / 474 test. Traffic-sign clipping counts differ between the exported audit and a later rebuild log (261 train / 2 test versus 22 train / 0 test); reconcile the source revision before treating the precise count as final.
 - Exact-hash checking does not rule out near-duplicate images or neighbouring frames from the same video sequence.
 
 ## 5. Model training
@@ -133,7 +133,7 @@ A separate Cuttack road-video download attempt returned HTTP 429 and was not eva
 3. Expand rare traffic-sign classes and class-wise test support.
 4. Use source/video-sequence-aware splitting and perceptual near-duplicate checks.
 5. Acquire a new, untouched external road test set.
-6. Finish FRPC setup, confirm the Gradio public URL, and test one still and one short clip end-to-end.
+6. The temporary Gradio HTTPS link has been generated and both checkpoints were confirmed loaded in the browser; finish recording image, video and webcam inference smoke-test outputs.
 7. Add temporal confirmation and event logging only after base perception improves.
 8. Verify dataset and pretrained-weight licences before public redistribution; keep raw datasets and model weights out of the repo until permission is confirmed.
 
