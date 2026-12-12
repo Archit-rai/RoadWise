@@ -54,9 +54,9 @@ def load_detector(label: str, env_name: str, candidates: list[Path]):
         return None, f"{label}: checkpoint not found. Set {env_name} or place the file in models/."
     try:
         detector = YOLO(str(weight_path))
-        return detector, f"{label}: loaded \`{weight_path}\`"
+        return detector, f"{label}: loaded `{weight_path}`"
     except Exception as exc:  # keep UI alive and show a useful model-load error
-        return None, f"{label}: failed to load \`{weight_path}\` — {type(exc).__name__}: {exc}"
+        return None, f"{label}: failed to load `{weight_path}` — {type(exc).__name__}: {exc}"
 
 
 DAMAGE_MODEL, DAMAGE_STATUS = load_detector("Damage model", "ROADWISE_DAMAGE_WEIGHTS", DAMAGE_DEFAULTS)
